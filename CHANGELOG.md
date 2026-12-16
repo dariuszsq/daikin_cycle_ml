@@ -4,9 +4,18 @@
 
 ### Fixed
 
+- In AUTO source mode, withhold hydraulic advice that uses flow or water
+  temperatures borrowed from an unavailable composite sensor (#1173).
+
+- Ignore cached flow and ΔT for Efficiency advice when the selected
+  composite sensor reports unavailable or unknown (#1173).
+
 - Show low or high ΔT as an observation, not a reason to change pump speed.
   Explain the configured minimum-flow limit and keep warnings for reported
   zero flow and heating flow below the configured minimum (#1173).
+
+- Show an in-band ΔT as a comparison, not confirmation of adequate flow.
+  Reported zero and below-configured-minimum flow still warn independently (#1173).
 
 - Skip the Efficiency card’s heating ΔT comparison when the reported water temperature difference is reversed (#1173).
 
@@ -17,6 +26,9 @@
 - Explain when incomplete P1/P2 phase observations prevent confirmation of a
   hybrid heating session. Diagnostics show report age and eligibility for each
   mapped phase input; missing time stays unknown (#1138).
+
+- Suppress Efficiency card flow warnings when the compressor reports off and
+  the open cycle has no reported auxiliary activity (#1173).
 
 ## [1.41.0] - 2026-12-15
 

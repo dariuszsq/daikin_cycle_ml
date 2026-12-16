@@ -328,9 +328,9 @@
     const specs = at("hp_specs");
     const tp = st("thermal_power_live");
     const live = sampleOf(now, tp && tp.state, tp && tp.attributes);
-    /* A stale source is a veto, not proof of component freshness when off.
-       Unknown computed heat is not itself a missing raw flow reading. */
-    live.hydraulicsUnavailable = isOn("source_stale");
+    /* Source flags can veto published input, not prove freshness in their absence. */
+    live.hydraulicsUnavailable = isOn("source_stale") || tp?.attributes?.hydraulics_source_unavailable === true;
+    live.unavailableHydraulicInputs = Array.isArray(tp?.attributes?.unavailable_hydraulic_inputs) ? tp.attributes.unavailable_hydraulic_inputs : [];
     const adv = at("heating_curve_advice");
     const cur = st("current_cycle");
     const mode = cur && ["heating", "dhw", "cooling"].includes(cur.state) ? cur.state : null;
@@ -338,6 +338,7 @@
     live.mode = isOn("dhw_active") ? "dhw" : mode;
     live.defrost = isOn("defrost_active");
     live.buh = isOn("buh_active");
+    live.compressorOffWithoutAux = st("compressor_running")?.state === "off" && !live.defrost && !isOn("dhw_active") && !live.buh;
     /* the unit runs the backup heater during a defrost and while it wins the
        water temperature back: part of the defrost, nothing to act on */
     const lastDefrost = num(at("defrost_count_today").last_defrost_ts);
