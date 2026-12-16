@@ -209,7 +209,9 @@ from .engine.notification_engine import (
     evaluate_alerts,
     passes_filters,
 )
-from .engine.quality_scorer import rescore_history, score_breakdown, score_cycle
+from .engine.quality_scorer import (
+    CURRENT_QUALITY_VERSION, LEGACY_QUALITY_VERSION, rescore_history, score_breakdown, score_cycle,
+)
 from .engine.timer_health import latest_source_report
 from .engine.status_report import KMEANS_ADVICE_BY_REASON  # I2
 from .engine.thermal import (
@@ -662,6 +664,7 @@ def score_and_count(
             "off_time_s": off_s, "short_cycle_ratio": _ratio_pct,
             "segment": _segment,
         }
+        record["quality_version"] = CURRENT_QUALITY_VERSION
         record["quality_penalties"] = score_breakdown(record, options, **_kw)
         record["quality_score"] = score_cycle(record, options, **_kw)
     except Exception:
@@ -869,8 +872,10 @@ def _compute_daily_summary_recent(
             "dur_min_avg": round(total_s / runs / 60.0, 1) if runs else 0.0,
             "dur_max": round(dur_max_s / 60.0, 1),
             "quality_avg": round(q_sum / cycles, 1) if cycles else None,
+            "quality_version": r.get("quality_version", LEGACY_QUALITY_VERSION),
             # #648: the score of the run that covered a day no cycle started
             "quality_run": r.get("quality_run") if not cycles else None,
+            "quality_run_version": r.get("quality_run_version"),
             "buh": int(r.get("buh_count") or 0),
             "defrost": int(r.get("defrost_count") or 0),
         })
