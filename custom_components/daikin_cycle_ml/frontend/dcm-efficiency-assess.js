@@ -202,7 +202,7 @@
     if (L.compressorOffWithoutAux) return v("info", "h_observed", p);
     if (L.flow === 0) return v("bad", "h_no_flow", p);
     if (L.mode === "heating" && !L.defrost && S.minFlow !== null && L.flow < S.minFlow) {
-      return v("bad", "h_below_min", p);
+      return v("bad", "h_below_min", { ...p, flow: L.flow });
     }
     /* The water assessment already describes the ΔT band. A flow value
        and the same ΔT reading do not independently confirm adequacy. */
@@ -389,6 +389,9 @@
   function balance(m) {
     const L = m.live;
     if (!heatingSteady(L, m.now) || L.flow === null || L.dt === null || L.power === null || L.cop === null) return v("info", "ba_none");
+    if (L.hydraulicsUnavailable || ["flow", "supply", "return"].some((role) => hydraulicInputUnavailable(L, role))) {
+      return v("info", "ba_none");
+    }
     const demand = (L.flow / 60) * 4.186 * L.dt, supply = (L.power * L.cop) / 1000;
     const pct = (Math.abs(demand - supply) / Math.max(demand, supply, 0.01)) * 100;
     const p = { demand: r1(demand), supply: r1(supply), pct: Math.round(pct) };
