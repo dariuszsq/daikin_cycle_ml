@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- Check Adoption Observatory sources every four hours while keeping one
+  history snapshot per UTC day. Show the latest attempt and successful
+  collection times on the dashboard (#1105).
+
+### Fixed
+
+- Publish the Adoption Observatory on workflow retries without colliding
+  with a previous attempt's Pages artifact (#1105).
+
 ## [1.42.0] - 2026-12-19
 
 ### Added
