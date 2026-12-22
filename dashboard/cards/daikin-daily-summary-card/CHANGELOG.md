@@ -1,5 +1,11 @@
 # Changelog — Daily Summary Card (native)
 
+## [1.5.9]
+
+### Added
+
+- Polish follows the Home Assistant language automatically. Set `language: pl` to select it explicitly.
+
 ## [1.5.8] - 2026-12-20
 
 ### Fixed
